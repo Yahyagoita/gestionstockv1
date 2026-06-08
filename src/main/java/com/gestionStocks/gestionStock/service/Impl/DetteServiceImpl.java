@@ -33,47 +33,53 @@ public class DetteServiceImpl implements DetteService {
     }
     @Override
     public DetteDto recouvrement(DetteDto dto) {
-        Client client = clientRepository.findById(dto.getClient()).orElseThrow(() -> new EntityNotFoundException("Client introuvable dans la BDD"));
-        Ventes ventes = ventesRepository.findById(dto.getVentes()).orElseThrow(() -> new EntityNotFoundException("Vente introuvable dans la BDD"));
+        Client client = clientRepository.findById(dto.getClient()).orElseThrow
+                (
+                        () -> new EntityNotFoundException("Client introuvable dans la BDD")
+                );
+        Ventes ventes = ventesRepository.findById
+                (
+                dto.getVentes()).orElseThrow(() ->
+                new EntityNotFoundException("Vente introuvable dans la BDD")
+        );
         BigDecimal recouvrement = ventes.getMontantPaye().add(dto.getRecouvrement().abs());
         BigDecimal restant = ventes.getMontantTotal().subtract(recouvrement);
         ventes.setMontantPaye(recouvrement);
         dto.setMontantRestant(restant);
+        dto.setIdEntreprise(ventes.getIdEntreprise());
+        dto.setClient(client.getId());
+        ventesRepository.save(ventes);
         return DetteDto.fromEntity(
                 detteRepository.save(DetteDto.ToEntity(dto))
         );
     }
 
     @Override
-    public DetteDto updaterecouvrement(Integer id,DetteDto dto) {
-        if (id == null){
+    public DetteDto updaterecouvrement(DetteDto dto) {
+        if (dto.getId() == null){
             log.error("l'id is null");
             throw new EntityNotFoundException("l'id est null", ErrorCodes.DETTE_NOT_FOUND );
         }
-        Dette dette = detteRepository.findById(id).orElseThrow(() ->
+        Dette dette = detteRepository.findById(dto.getId()).orElseThrow(() ->
                 new EntityNotFoundException("recouvrement introuvable dans la DBB"));
         Ventes ventes = detteRepository.findByVentes(dette.getVentes()).orElseThrow(() ->
                 new EntityNotFoundException("Ventes introuvable dans la BDD"));
         BigDecimal existant = ventes.getMontantPaye().subtract(dette.getRecouvrement());
         ventes.setMontantPaye(existant.add(dto.getRecouvrement()));
-        dette.setDate(Instant.now());
-        dette.setRecouvrement(dto.getRecouvrement());
-        dette.setMontantRestant(ventes.getMontantTotal().subtract(dto.getRecouvrement()));
         ventesRepository.save(ventes);
-        return DetteDto.fromEntity(
-                detteRepository.save(dette)
-        );
+        return recouvrement(dto);
     }
 
     @Override
-    public DetteDto findByIdclientAndIdEntreprise(Integer idClient, Integer idEntre) {
+    public List<DetteDto> findByIdclientAndIdEntreprise(Integer idClient, Integer idEntre) {
         if (idClient == null || idEntre ==null){
             log.error("l'id du client ou de l'entreprise is null");
             throw new EntityNotFoundException("l'id du client ou de l'entreprise", ErrorCodes.DETTE_NOT_FOUND );
         }
-        return detteRepository.findByClient_IdAndIdEntreprise(idClient, idEntre).map(DetteDto::fromEntity).orElseThrow(
-                () -> new EntityNotFoundException("le client est introuvable dans la BDD")
-        );
+        return detteRepository.findByClient_IdAndIdEntreprise(idClient, idEntre)
+                .stream()
+                .map(DetteDto::fromEntity)
+                .collect(Collectors.toList());
     }
     @Override
     public List<DetteDto> findAllEntreprise(Integer idEntre) {
@@ -95,7 +101,7 @@ public class DetteServiceImpl implements DetteService {
         }
         Dette dette = detteRepository.findById(id).orElseThrow(() ->
                 new EntityNotFoundException("recouvrement introuvable dans la DBB"));
-        Ventes ventes = detteRepository.findByVentes(dette.getVentes()).orElseThrow(() ->
+        Ventes ventes = ventesRepository.findById(dette.getVentes().getId()).orElseThrow(() ->
                 new EntityNotFoundException("Ventes introuvable dans la BDD"));
         ventes.setMontantPaye(ventes.getMontantPaye().subtract(dette.getRecouvrement()));
         ventesRepository.save(ventes);

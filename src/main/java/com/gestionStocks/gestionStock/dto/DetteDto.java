@@ -16,6 +16,8 @@ import java.time.Instant;
 @AllArgsConstructor
 public class DetteDto {
 
+    private Integer id;
+
     private BigDecimal montantRestant;
 
     private BigDecimal recouvrement;
@@ -33,6 +35,7 @@ public class DetteDto {
             return null;
         }
         return DetteDto.builder()
+                .id(dette.getId())
                 .client(dette.getClient().getId())
                 .date(dette.getDate())
                 .montantRestant(dette.getMontantRestant())
@@ -46,6 +49,7 @@ public class DetteDto {
             return null;
         }
         Dette dette = new Dette();
+        dette.setId(dto.getId());
         dette.setDate(dto.getDate());
         dette.setMontantRestant(dto.getMontantRestant());
         dette.setRecouvrement(dto.getRecouvrement());

@@ -38,8 +38,8 @@ public class EntrepriseServiceImpl implements EntrepriseService {
         if (entrepriseExistant.isPresent()){
             log.error("Entreprise already exists with same name {} and idEntreprise {}", dto.getNom(), dto.getEmail());
             throw new InvalidEntityException(
-                    "Une eEntreprise avec le même nom existe déjà dans cette entreprise et le même Email",
-                    ErrorCodes.CATEGORY_ALREADY_IN_USE
+                    "Une Entreprise avec le même nom et de de meme mail existe déjà ",
+                    ErrorCodes.ENTREPRISE_NOT_VALID
             );
         }
         return EntrepriseDto.fromEntity(
@@ -62,8 +62,8 @@ public class EntrepriseServiceImpl implements EntrepriseService {
     }
 
     @Override
-    public EntrepriseDto update(Integer id, EntrepriseDto dto) {
-        if (id == null){
+    public EntrepriseDto update(EntrepriseDto dto) {
+        if (dto.getId() == null){
             log.error("l'Id est null");
             throw new EntityNotFoundException("l'id est null");
         }
@@ -72,7 +72,7 @@ public class EntrepriseServiceImpl implements EntrepriseService {
             log.error("Entrepise is not valid{}",dto);
             throw new InvalidEntityException("Entreprise est invalid", ErrorCodes.ENTREPRISE_NOT_VALID ,errors);
         }
-        Entreprise entreprise = entrepriseRepository.findById(id).orElseThrow(() -> new InvalidEntityException("Entreprise est invalid", ErrorCodes.ENTREPRISE_NOT_FOUND));
+        Entreprise entreprise = entrepriseRepository.findById(dto.getId()).orElseThrow(() -> new InvalidEntityException("Entreprise est invalid", ErrorCodes.ENTREPRISE_NOT_FOUND));
 
         Optional<Entreprise> entrepriseExistant = entrepriseRepository.findByEmailAndNom(dto.getEmail(), dto.getNom());
         if (entrepriseExistant.isPresent()){

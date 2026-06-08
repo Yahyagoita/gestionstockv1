@@ -18,7 +18,7 @@ public class Role extends AbstractEntity{
     @Column(name = "idEntreprise")
     private Integer idEntreprise;
 
-    @OneToMany(mappedBy = "role", cascade = CascadeType.ALL)
-    @JsonIgnore
-    private List<Utilisateur> utilisateurs;
+    @ManyToOne
+    @JoinColumn(name = "idUtilisateur")
+    private Utilisateur utilisateur;
 }

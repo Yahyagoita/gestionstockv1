@@ -37,7 +37,7 @@ public class ArticleDto {
         }
         return ArticleDto.builder()
                 .id(article.getId())
-                .categorie(article.getIdCategorie().getId())
+                .categorie(article.getCategorie().getId())
                 .nom(article.getNom())
                 .despcrition(article.getDespcrition())
                 .quantite(article.getQuantite())
@@ -60,7 +60,7 @@ public class ArticleDto {
 
         Categorie cat = new Categorie();
         cat.setId(dto.getCategorie());
-        article.setIdCategorie(cat);
+        article.setCategorie(cat);
 
         return article;
      }

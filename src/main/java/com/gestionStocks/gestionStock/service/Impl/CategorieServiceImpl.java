@@ -41,7 +41,7 @@ public class CategorieServiceImpl implements CategorieService {
         Optional<Categorie> categorieExistante =
                 categorieRepository.findByNomAndIdEntreprise(dto.getNom(), dto.getIdEntreprise());
 
-        if (categorieExistante.isPresent()) {
+        if (categorieExistante.isPresent() && !categorieExistante.get().getId().equals(dto.getId())) {
             log.error("Categorie already exists with same name {} and idEntreprise {}", dto.getNom(), dto.getIdEntreprise());
             throw new InvalidEntityException(
                     "Une catégorie avec le même nom existe déjà dans cette entreprise",
@@ -54,32 +54,14 @@ public class CategorieServiceImpl implements CategorieService {
 
 
     @Override
-    public CategorieDto update(Integer id,CategorieDto dto) {
+    public CategorieDto update(CategorieDto dto) {
 
-        if (id == null){
+        if (dto.getId() == null){
             log.error("l'id is null");
-            throw new EntityNotFoundException("l'id est null "+id,ErrorCodes.CATEGORY_NOT_FOUND);
+            throw new EntityNotFoundException("l'id est null "+dto.getId(),ErrorCodes.CATEGORY_NOT_FOUND);
         }
-        List<String> errors = CategorieValidation.validate(dto);
-        if (!errors.isEmpty()){
-            log.error("Categorie is not valid{}",dto);
-            throw new InvalidEntityException("Categorie est invalid", ErrorCodes.CATEGORY_NOT_VALID,errors);
-        }
-        Categorie categorie = categorieRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("l'id est introuvable dans la BDD "+id,ErrorCodes.CATEGORY_NOT_FOUND));
-
-        Optional<Categorie> categorieExistante =
-                categorieRepository.findByNomAndIdEntreprise(dto.getNom(), dto.getIdEntreprise());
-
-        if (categorieExistante.isPresent()) {
-            log.error("Categorie already exists with same name {} and idEntreprise {}", dto.getNom(), dto.getIdEntreprise());
-            throw new InvalidEntityException(
-                    "Une catégorie avec le même nom existe déjà dans cette entreprise",
-                    ErrorCodes.CATEGORY_ALREADY_IN_USE
-            );
-        }
-        categorie.setNom(dto.getNom());
-        categorieRepository.save(categorie);
-        return CategorieDto.fromEntity(categorie);
+        categorieRepository.findById(dto.getId()).orElseThrow(() -> new EntityNotFoundException("l'id est introuvable dans la BDD "+dto.getId(),ErrorCodes.CATEGORY_NOT_FOUND));
+        return save(dto);
     }
 
     @Override
@@ -100,7 +82,10 @@ public class CategorieServiceImpl implements CategorieService {
             log.error("aucune Categorise n'a été trouver !!!");
             return null;
         }
-        return categorieRepository.findByIdEntreprise(idEntreprise).stream().map(CategorieDto::fromEntity).collect(Collectors.toList());
+        return categorieRepository.findByIdEntreprise(idEntreprise)
+                .stream()
+                .map(CategorieDto::fromEntity)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -109,7 +94,11 @@ public class CategorieServiceImpl implements CategorieService {
             log.error("l'id is null");
             throw new EntityNotFoundException("l'id est null "+id,ErrorCodes.CATEGORY_NOT_FOUND);
         }
-        return categorieRepository.findById(id).map(CategorieDto::fromEntity).orElseThrow(() -> new EntityNotFoundException("l'id est introuvable dans la BDD "+id,ErrorCodes.CATEGORY_NOT_FOUND));
+        return categorieRepository.findById(id)
+                .map(CategorieDto::fromEntity)
+                .orElseThrow(() -> new EntityNotFoundException
+                        ("l'id est introuvable dans la BDD "+id,ErrorCodes.CATEGORY_NOT_FOUND)
+                );
     }
 
     @Override

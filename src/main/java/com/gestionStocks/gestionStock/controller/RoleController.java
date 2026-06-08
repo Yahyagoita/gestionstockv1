@@ -47,7 +47,7 @@ public class RoleController {
     }
 
     @PutMapping(
-            value = "/modifie/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE
+            value = "/modifie", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE
     )
     @Operation(
             summary = "Modifier un rôle", description = "Permet de modifier un rôle existant par son identifiant"
@@ -63,10 +63,8 @@ public class RoleController {
                     responseCode = "404", description = "Rôle non trouvé"
             )
     })
-    public RoleDto update(
-            @PathVariable Integer id, @RequestBody RoleDto dto
-    ) {
-        return roleService.update(id, dto);
+    public RoleDto update(@RequestBody RoleDto dto) {
+        return roleService.update(dto);
     }
     @GetMapping(
             value = "/liste-roles",produces = MediaType.APPLICATION_JSON_VALUE)

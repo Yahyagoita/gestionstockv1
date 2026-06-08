@@ -7,7 +7,7 @@ import java.util.List;
 public interface CategorieService {
 
     CategorieDto save(CategorieDto dto);
-    CategorieDto update(Integer id,CategorieDto dto);
+    CategorieDto update(CategorieDto dto);
     List<CategorieDto> findAll();
     List<CategorieDto> findByIdEntreprise(Integer idEntreprise);
     CategorieDto findById(Integer id);

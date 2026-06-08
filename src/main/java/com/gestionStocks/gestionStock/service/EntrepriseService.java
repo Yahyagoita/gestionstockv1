@@ -10,7 +10,7 @@ public interface EntrepriseService {
     EntrepriseDto save(EntrepriseDto dto);
     List<EntrepriseDto> findByAll();
     EntrepriseDto findById(Integer id);
-    EntrepriseDto update(Integer id, EntrepriseDto dto);
+    EntrepriseDto update(EntrepriseDto dto);
     void delete(Integer id);
 
 }

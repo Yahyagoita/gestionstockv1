@@ -34,7 +34,7 @@ public class Article extends AbstractEntity{
 
     @ManyToOne
     @JoinColumn(name = "idCategorie")
-    private Categorie idCategorie;
+    private Categorie categorie;
 
     @OneToMany(mappedBy = "article",cascade = CascadeType.ALL)
     @JsonIgnore

@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ClientDto {
+    private Integer id;
     private String nomClient;
     private String telClient;
     private Integer idEntreprise;
@@ -20,6 +21,7 @@ public class ClientDto {
             return null;
         }
         return ClientDto.builder()
+                .id(client.getId())
                 .nomClient(client.getNomClient())
                 .telClient(client.getTelClient())
                 .idEntreprise(client.getIdEntreprise())
@@ -30,6 +32,7 @@ public class ClientDto {
             return null;
         }
         Client client = new Client();
+        client.setId(dto.getId());
         client.setNomClient(dto.getNomClient());
         client.setTelClient(dto.getTelClient());
         client.setIdEntreprise(dto.getIdEntreprise());

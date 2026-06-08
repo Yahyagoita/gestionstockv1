@@ -57,8 +57,8 @@ public class ClientController {
                     responseCode = "404",description = "client introuvable"
             )
     })
-    public ClientDto update(@PathVariable Integer id, @RequestBody ClientDto dto){
-        return clientService.update(id, dto);
+    public ClientDto update(@RequestBody ClientDto dto){
+        return clientService.update(dto);
     }
     @GetMapping(value = "/findAllClient", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(

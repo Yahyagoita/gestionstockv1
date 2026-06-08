@@ -30,7 +30,11 @@ public enum ErrorCodes {
 
     VENTE_NOT_FOUND(13000),
     VENTE_NOT_VALID(13001),
-    VENTE_ALREADY_IN_USE(13002);
+    VENTE_ALREADY_IN_USE(13002),
+
+    CLIENT_NOT_FOUND(14000),
+    CLIENT_NOT_VALID(14001),
+    CLIENT_ALREADY_IN_USE(14002);
     private int code;
 
     ErrorCodes(int code) {

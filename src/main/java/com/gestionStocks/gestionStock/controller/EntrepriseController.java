@@ -49,7 +49,7 @@ public class EntrepriseController {
     }
 
     @PutMapping(
-            value = "/modifie/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE
+            value = "/modifie", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE
     )
     @Operation(
             summary = "Modifier une entreprise", description = "Permet de modifier une entreprise existante par son identifiant"
@@ -70,10 +70,8 @@ public class EntrepriseController {
             )
     })
     public EntrepriseDto update(
-            @PathVariable Integer id,
-            @RequestBody EntrepriseDto dto
-    ) {
-        return entrepriseService.update(id, dto);
+            @RequestBody EntrepriseDto dto) {
+        return entrepriseService.update(dto);
     }
 
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)

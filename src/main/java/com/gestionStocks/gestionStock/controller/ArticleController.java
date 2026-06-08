@@ -60,10 +60,8 @@ public class ArticleController {
                     responseCode = "404", description = "Article non valide"
             )
     })
-    public ArticleDto update(
-            @PathVariable Integer id, @RequestBody ArticleDto dto
-    ) {
-        return articleService.update(id, dto);
+    public ArticleDto update(@RequestBody ArticleDto dto) {
+        return articleService.update(dto);
     }
     @GetMapping(
             value = "/find-by-nom", produces = MediaType.APPLICATION_JSON_VALUE
@@ -115,6 +113,7 @@ public class ArticleController {
     ) {
         return articleService.findAllArticleByIdCategory(idCategorie, idEntreprise);
     }
+    /*
     @GetMapping(
             value = "/liste-articles", produces = MediaType.APPLICATION_JSON_VALUE
     )
@@ -144,8 +143,9 @@ public class ArticleController {
     public List<LigneVentesDto> findHistoriqueVentes(
             @RequestParam Integer idArticle, @RequestParam Integer idEntreprise
     ) {
-        return articleService.findHistoriqueVentes(idArticle, idEntreprise);
+        return articleService.findHistoriqueVentesParArticle(idArticle, idEntreprise);
     }
+     */
 
     @DeleteMapping(value = "/delete/{id}")
     @Operation(summary = "Supprimer un article",description = "Cette methode permet de supprimer un article")

@@ -41,7 +41,6 @@ public class UtilisateurDto {
                 .email(utilisateur.getEmail())
                 .motPasse(utilisateur.getMotPasse())
                 .tel(utilisateur.getTel())
-                .role(utilisateur.getRole().getId())
                 .idEntreprise(utilisateur.getIdEntreprise().getId())
                 .build();
     }
@@ -57,10 +56,6 @@ public class UtilisateurDto {
         utilisateur.setTel(dto.getTel());
         utilisateur.setMotPasse(dto.getMotPasse());
 
-        Role role = new Role();
-        role.setId(dto.getRole());
-        utilisateur.setRole(role);
-
         Entreprise entreprise = new Entreprise();
         entreprise.setId(dto.getIdEntreprise());
         utilisateur.setIdEntreprise(entreprise);
@@ -68,3 +63,4 @@ public class UtilisateurDto {
         return utilisateur;
     }
 }
+

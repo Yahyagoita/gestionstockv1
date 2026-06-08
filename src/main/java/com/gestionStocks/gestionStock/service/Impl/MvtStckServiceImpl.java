@@ -55,7 +55,6 @@ public class MvtStckServiceImpl implements MvtStckService {
                 }
                 article.setQuantite(article.getQuantite().subtract(dto.getQuantite().abs()));
             }
-
             articleRepository.save(article);
 
             return MvtStckDto.fromEntity(
@@ -63,8 +62,8 @@ public class MvtStckServiceImpl implements MvtStckService {
             );
         }
     @Override
-    public MvtStckDto updateEntreeSortie(Integer id, MvtStckDto dto) {
-        if (id == null){
+    public MvtStckDto updateEntreeSortie(MvtStckDto dto) {
+        if (dto.getId() == null){
             log.error("l'id is null");
             throw new InvalidEntityException("l'id est null{}",ErrorCodes.MVT_STK_NOT_VALID);
         }
@@ -74,7 +73,7 @@ public class MvtStckServiceImpl implements MvtStckService {
             throw new InvalidEntityException("Mouvement non valide", ErrorCodes.MVT_STK_NOT_VALID, errors);
         }
 
-        MvtStck mvtStck = mvtStckRepository.findById(id)
+        MvtStck mvtStck = mvtStckRepository.findById(dto.getId())
                 .orElseThrow(() -> new EntityNotFoundException("Mouvement introuvable dans la BDD",ErrorCodes.MVT_STK_NOT_FOUND));
         BigDecimal qtiteOld = mvtStck.getQuantite();
         mvtStck.setQuantite(dto.getQuantite().abs());

@@ -15,6 +15,6 @@ public interface ArticleRepository extends JpaRepository<Article, Integer> {
     Optional<Article> findByNomAndIdEntreprise(String nom,Integer idEntre);
     List<LigneVentes> findByligneVentes_IdAndIdEntreprise(Integer idArticle, Integer idEntreprise);
     List<Article> findAllByIdEntreprise(Integer idEntreprise);
-    List<Article> findByIdCategorie_IdAndIdEntreprise(Integer idCategories, Integer idEntreprise);
+    List<Article> findByCategorie_IdAndIdEntreprise(Integer idCategories, Integer idEntreprise);
     Optional<Article> findByNomAndCodeArticleAndIdEntreprise(String nom, String code, Integer idEntreprise);
 }

@@ -10,7 +10,8 @@ import java.util.Optional;
 
 @Repository
 public interface DetteRepository extends JpaRepository<Dette,Integer> {
-    Optional<Dette> findByClient_IdAndIdEntreprise(Integer idClient, Integer idEntreprise);
+    List<Dette> findByClient_IdAndIdEntreprise(Integer idClient, Integer idEntreprise);
     List<Dette> findAllByIdEntreprise(Integer idEntreprise);
     Optional<Ventes> findByVentes(Ventes ventes);
+    List<Dette> findByVentes_Id(Integer idVente);
 }

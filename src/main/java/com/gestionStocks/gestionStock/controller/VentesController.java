@@ -65,10 +65,8 @@ public class VentesController {
                     responseCode = "404", description = "Vente non trouvée"
             )
     })
-    public VentesDto update(
-            @PathVariable Integer id, @RequestBody VentesDto dto
-    ) {
-        return venteService.update(id, dto);
+    public VentesDto update(@RequestBody VentesDto dto) {
+        return venteService.update(dto);
     }
 
     @GetMapping(value = "/listeVentes", produces = MediaType.APPLICATION_JSON_VALUE)

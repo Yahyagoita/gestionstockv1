@@ -1,6 +1,7 @@
 package com.gestionStocks.gestionStock.controller;
 
 import com.gestionStocks.gestionStock.dto.DetteDto;
+import com.gestionStocks.gestionStock.model.Dette;
 import com.gestionStocks.gestionStock.service.DetteService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -57,8 +58,8 @@ public class DetteController {
                     responseCode = "404",description = "dette introuvable"
             )
     })
-    public DetteDto update(@PathVariable Integer id, @RequestBody DetteDto dto){
-        return detteService.updaterecouvrement(id, dto);
+    public DetteDto update(@RequestBody DetteDto dto){
+        return detteService.updaterecouvrement(dto);
     }
     @GetMapping(
             value = "/findByclient/{idcl}/{idEntre}",produces = MediaType.APPLICATION_JSON_VALUE
@@ -73,7 +74,7 @@ public class DetteController {
             ),
             @ApiResponse(responseCode = "404",description = "dette invalid")
     })
-    public DetteDto findBydetteclient(@PathVariable Integer idcl,@PathVariable Integer idEntre){
+    public List<DetteDto> findBydetteclient(@PathVariable Integer idcl, @PathVariable Integer idEntre){
         return detteService.findByIdclientAndIdEntreprise(idcl, idEntre);
     }
     @GetMapping(

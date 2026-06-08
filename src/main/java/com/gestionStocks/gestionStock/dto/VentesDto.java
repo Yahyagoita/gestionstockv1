@@ -1,6 +1,7 @@
 package com.gestionStocks.gestionStock.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.gestionStocks.gestionStock.model.Client;
 import com.gestionStocks.gestionStock.model.Ventes;
 import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
@@ -45,6 +46,8 @@ public class VentesDto {
                 .commentaire(ventes.getCommentaire())
                 .montantPaye(ventes.getMontantPaye())
                 .dateVente(ventes.getDateVente())
+                .nomClient(ventes.getClient().getNomClient())
+                .telClient(ventes.getClient().getTelClient())
                 .build();
     }
     public static Ventes toEntity(VentesDto dto){
@@ -57,6 +60,11 @@ public class VentesDto {
         ventes.setCommentaire(dto.getCommentaire());
         ventes.setIdEntreprise(dto.getIdEntreprise());
         ventes.setMontantPaye(dto.getMontantPaye());
+
+        Client client = new Client();
+        client.setNomClient(dto.getNomClient());
+        client.setTelClient(dto.getTelClient());
+        ventes.setClient(client);
         return ventes;
     }
 }

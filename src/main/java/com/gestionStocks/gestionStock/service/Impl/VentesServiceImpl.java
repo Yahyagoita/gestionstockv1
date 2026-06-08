@@ -1,9 +1,6 @@
 package com.gestionStocks.gestionStock.service.Impl;
 
-import com.gestionStocks.gestionStock.dto.ArticleDto;
-import com.gestionStocks.gestionStock.dto.LigneVentesDto;
-import com.gestionStocks.gestionStock.dto.MvtStckDto;
-import com.gestionStocks.gestionStock.dto.VentesDto;
+import com.gestionStocks.gestionStock.dto.*;
 import com.gestionStocks.gestionStock.exception.EntityNotFoundException;
 import com.gestionStocks.gestionStock.exception.ErrorCodes;
 import com.gestionStocks.gestionStock.exception.InvalidEntityException;
@@ -73,7 +70,20 @@ public class VentesServiceImpl implements VenteService {
             throw new InvalidEntityException("Une ou plusieur article n'a pas été dans la BDD", ErrorCodes.VENTE_NOT_FOUND, articleErrors);
         }
 
-        Ventes ventesSaved = ventesRepository.save(VentesDto.toEntity(dto));
+        Client clientVerification = clientRepository.findByTelClient(dto.getTelClient())
+                .orElseGet(() -> {
+                    Client client = new Client();
+                    client.setNomClient(dto.getNomClient());
+                    client.setTelClient(dto.getTelClient());
+                    client.setIdEntreprise(dto.getIdEntreprise());
+                    return clientRepository.save(client);
+                });
+
+
+        Ventes ventesSaved = VentesDto.toEntity(dto);
+        ventesSaved.setClient(clientVerification);
+        ventesRepository.save(ventesSaved);
+
         BigDecimal montantTotal = BigDecimal.ZERO;
 
         for (LigneVentesDto ligneDto : dto.getLigneVentes()) {
@@ -112,38 +122,29 @@ public class VentesServiceImpl implements VenteService {
         if (dto.getMontantPaye().abs().compareTo(montantTotal) < 0){
             BigDecimal restant = montantTotal.subtract(dto.getMontantPaye().abs());
 
-            Client clientVerification = clientRepository.findByTelClient(dto.getTelClient())
-                    .orElseGet(() -> {
-                        Client client = new Client();
-                        client.setNomClient(dto.getNomClient());
-                        client.setTelClient(dto.getTelClient());
-                        client.setIdEntreprise(dto.getIdEntreprise());
-                        return clientRepository.save(client);
-                    });
-
             Dette dette = new Dette();
             dette.setClient(clientVerification);
             dette.setVentes(ventesSaved);
             dette.setDate(Instant.now());
             dette.setRecouvrement(dto.getMontantPaye());
             dette.setMontantRestant(restant);
+            dette.setIdEntreprise(dto.getIdEntreprise());
             detteRepository.save(dette);
-        }else {
-            ventesSaved.setClient(null);
         }
+
         ventesRepository.save(ventesSaved);
 
         return VentesDto.fromEntity(ventesSaved);
     }
 
     @Override
-    public VentesDto update(Integer id, VentesDto dto) {
+    public VentesDto update(VentesDto dto) {
 
-        if (id == null){
+        if (dto.getId() == null){
             log.error("l'id is null");
             throw new EntityNotFoundException("l'id est null");
         }
-        Ventes ventesExistant = ventesRepository.findById(id)
+        Ventes ventesExistant = ventesRepository.findById(dto.getId())
                 .orElseThrow(
                         () -> new EntityNotFoundException("la vente que voullez modifier n'existe pas dans la BDD"));
 
@@ -154,91 +155,11 @@ public class VentesServiceImpl implements VenteService {
         });
         ligneVentesRepository.deleteAll(ancienLigneVente);
 
-        List<String> errors = VentesValidation.validate(dto);
-        if (!errors.isEmpty()){
-            log.error("vente is not valid{}",dto);
-            throw new InvalidEntityException("la vente n'est pas valide ", ErrorCodes.VENTE_NOT_VALID,errors);
+        List<Dette> ancienDette = detteRepository.findByVentes_Id(ventesExistant.getId());
+        for (Dette dette:ancienDette){
+            detteRepository.deleteById(dette.getId());
         }
-
-        List<String> articleErrors = new ArrayList<>();
-
-        dto.getLigneVentes().forEach(ligne ->{
-            Optional<Article> article = articleRepository.findById(ligne.getArticle());
-            if (article.isEmpty()){
-                log.error("l'id is null");
-                articleErrors.add("L'article avec l'ID " + ligne.getArticle() + " n'existe pas");
-            }
-        });
-
-        if (!articleErrors.isEmpty()){
-            log.error("one or more article not found in the BDD{}",articleErrors);
-            throw new InvalidEntityException("Une ou plusieur article n'a pas été dans la BDD", ErrorCodes.ARTICLE_NOT_FOUND, articleErrors);
-        }
-        ventesExistant.setIdEntreprise(dto.getIdEntreprise());
-        ventesExistant.setCommentaire(dto.getCommentaire());
-        Ventes ventesSaved = ventesRepository.save(ventesExistant);
-
-        BigDecimal montantTotal = BigDecimal.ZERO;
-
-        for (LigneVentesDto ligneDto : dto.getLigneVentes()) {
-
-            Article article = articleRepository.findById(ligneDto.getArticle())
-                    .orElseThrow(() ->
-                            new EntityNotFoundException("l'article avec l'id "
-                                    + ligneDto.getArticle() + " n'existe pas dans la BDD")
-                    );
-
-            BigDecimal pu;
-            if (ligneDto.getPrixUnitaireDefaut() == null
-                    || ligneDto.getPrixUnitaireDefaut().compareTo(BigDecimal.ZERO) == 0) {
-                pu = article.getPrixUnitaire();
-            } else {
-                pu = ligneDto.getPrixUnitaireDefaut();
-            }
-
-            BigDecimal montant = calcul(ligneDto.getQuantite(), pu);
-
-            montantTotal = montantTotal.add(montant);
-
-            LigneVentes ligneVentes = LigneVentesDto.toEntity(ligneDto);
-            ligneVentes.setVentes(ventesSaved);
-            ligneVentes.setIdEntreprise(dto.getIdEntreprise());
-            ligneVentes.setArticle(article);
-            ligneVentes.setPrixUnitaireDefaut(pu);
-            ligneVentes.setMontant(montant);
-
-            ligneVentesRepository.save(ligneVentes);
-            sortieVenteMvtStck(ligneVentes);
-        }
-
-        if (dto.getMontantPaye().abs().compareTo(montantTotal) < 0){
-            BigDecimal restant = montantTotal.subtract(dto.getMontantPaye().abs());
-
-            Client clientVerification = clientRepository.findByTelClient(dto.getTelClient())
-                    .orElseGet(() -> {
-                        Client client = new Client();
-                        client.setNomClient(dto.getNomClient());
-                        client.setTelClient(dto.getTelClient());
-                        client.setIdEntreprise(dto.getIdEntreprise());
-                        return clientRepository.save(client);
-                    });
-
-            Dette dette = new Dette();
-            dette.setClient(clientVerification);
-            dette.setVentes(ventesSaved);
-            dette.setDate(Instant.now());
-            dette.setRecouvrement(dto.getMontantPaye());
-            dette.setMontantRestant(restant);
-            detteRepository.save(dette);
-        }else {
-            ventesSaved.setClient(null);
-        }
-        ventesSaved.setMontantTotal(montantTotal);
-        ventesRepository.save(ventesSaved);
-
-        return VentesDto.fromEntity(
-                ventesSaved
-        );
+       return save(dto);
     }
 
     @Override

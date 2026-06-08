@@ -19,7 +19,7 @@ public class Categorie extends AbstractEntity{
     @Column(name = "idEntreprise")
     private Integer idEntreprise;
 
-    @OneToMany(mappedBy = "idCategorie", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "categorie", cascade = CascadeType.ALL)
     @JsonIgnore
     private List<Article> articles;
 }

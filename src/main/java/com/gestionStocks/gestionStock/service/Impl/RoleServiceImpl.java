@@ -47,8 +47,8 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
-    public RoleDto update(Integer id, RoleDto dto) {
-        if (id == null){
+    public RoleDto update(RoleDto dto) {
+        if (dto.getId() == null){
             log.error("l'Id est null");
             throw new EntityNotFoundException("l'id est null");
         }
@@ -57,7 +57,7 @@ public class RoleServiceImpl implements RoleService {
             log.error("Role is not valid{}",dto);
             throw new InvalidEntityException("Entreprise est invalid", ErrorCodes.ROLE_NOT_VALID ,errors);
         }
-        Role role = roleRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Role est introuvable dans la BDD", ErrorCodes.ROLE_NOT_FOUND));
+        Role role = roleRepository.findById(dto.getId()).orElseThrow(() -> new EntityNotFoundException("Role est introuvable dans la BDD", ErrorCodes.ROLE_NOT_FOUND));
 
         Optional<Role> roleExistant = roleRepository.findByNomRoleAndIdEntreprise(dto.getNomrole(), dto.getIdEntrepise());
         if (roleExistant.isPresent()){

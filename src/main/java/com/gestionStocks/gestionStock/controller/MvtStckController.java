@@ -47,7 +47,7 @@ public class MvtStckController {
         return mvtStckService.saveEntreeSORTIE(dto);
     }
     @PutMapping(
-            value = "/update/{id}", consumes = MediaType.APPLICATION_JSON_VALUE,produces = MediaType.APPLICATION_JSON_VALUE
+            value = "/update", consumes = MediaType.APPLICATION_JSON_VALUE,produces = MediaType.APPLICATION_JSON_VALUE
     )
     @Operation(
             summary = "modifier un ajoute ou sortie de stock",description = "cette methode permet modifier Stock"
@@ -62,8 +62,8 @@ public class MvtStckController {
                     responseCode = "400", description = "Mvt invalide"
             )
     })
-    public MvtStckDto update(@PathVariable Integer id, @RequestBody MvtStckDto dto){
-        return mvtStckService.updateEntreeSortie(id, dto);
+    public MvtStckDto update(@RequestBody MvtStckDto dto){
+        return mvtStckService.updateEntreeSortie(dto);
     }
     @GetMapping(
             value = "/ListeENTREouSORTIE/{idEntreprise}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE

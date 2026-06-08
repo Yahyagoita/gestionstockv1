@@ -66,10 +66,8 @@ public class CategorieController {
                     responseCode = "404", description = "Catégorie non trouvée"
             )
     })
-    public CategorieDto update(
-            @PathVariable Integer id, @RequestBody CategorieDto dto
-    ) {
-        return categorieService.update(id, dto);
+    public CategorieDto update(@RequestBody CategorieDto dto) {
+        return categorieService.update(dto);
     }
     @GetMapping(
             value = "/findAll", produces = MediaType.APPLICATION_JSON_VALUE)

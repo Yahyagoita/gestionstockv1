@@ -5,7 +5,9 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Data
@@ -32,8 +34,8 @@ public class Utilisateur extends  AbstractEntity{
     @JoinColumn(name = "idEntreprise")
     private Entreprise idEntreprise;
 
-    @ManyToOne
-    @JoinColumn(name = "idRole")
-    private Role role;
+    @OneToMany(mappedBy = "utilisateur", cascade = CascadeType.ALL)
+    @JsonIgnore
+    private Set<Role> roles = new HashSet<>();
 
 }
