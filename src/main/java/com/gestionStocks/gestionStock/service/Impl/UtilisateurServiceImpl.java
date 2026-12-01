@@ -1,4 +1,4 @@
-package com.gestionStocks.gestionStock.service.Impl;
+/*package com.gestionStocks.gestionStock.service.Impl;
 
 import com.gestionStocks.gestionStock.dto.UtilisateurDto;
 import com.gestionStocks.gestionStock.exception.EntityNotFoundException;
@@ -184,3 +184,4 @@ public class UtilisateurServiceImpl implements UtilisateurService {
         utilisateurRepository.deleteById(id);
     }
 }
+*/

@@ -35,11 +35,11 @@ public class EntrepriseServiceImpl implements EntrepriseService {
             throw new InvalidEntityException("Entreprise est invalid", ErrorCodes.ENTREPRISE_NOT_VALID ,errors);
         }
         Optional<Entreprise> entrepriseExistant = entrepriseRepository.findByEmailAndNom(dto.getEmail(), dto.getNom());
-        if (entrepriseExistant.isPresent()){
+        if (entrepriseExistant.isPresent()&& !entrepriseExistant.get().getId().equals(dto.getId())){
             log.error("Entreprise already exists with same name {} and idEntreprise {}", dto.getNom(), dto.getEmail());
             throw new InvalidEntityException(
-                    "Une Entreprise avec le même nom et de de meme mail existe déjà ",
-                    ErrorCodes.ENTREPRISE_NOT_VALID
+                    "Une Entreprise avec le même nom et de de même mail existe déjà ",
+                    ErrorCodes.ENTREPRISE_ALREADY_IN_USE
             );
         }
         return EntrepriseDto.fromEntity(
@@ -67,28 +67,9 @@ public class EntrepriseServiceImpl implements EntrepriseService {
             log.error("l'Id est null");
             throw new EntityNotFoundException("l'id est null");
         }
-        List<String> errors = EntrepriseValidation.validate(dto);
-        if (!errors.isEmpty()){
-            log.error("Entrepise is not valid{}",dto);
-            throw new InvalidEntityException("Entreprise est invalid", ErrorCodes.ENTREPRISE_NOT_VALID ,errors);
-        }
-        Entreprise entreprise = entrepriseRepository.findById(dto.getId()).orElseThrow(() -> new InvalidEntityException("Entreprise est invalid", ErrorCodes.ENTREPRISE_NOT_FOUND));
+        entrepriseRepository.findById(dto.getId()).orElseThrow(() -> new EntityNotFoundException("l'entreprise que vous voullez modifier est introuvable dans BDD "));
+        return save(dto);
 
-        Optional<Entreprise> entrepriseExistant = entrepriseRepository.findByEmailAndNom(dto.getEmail(), dto.getNom());
-        if (entrepriseExistant.isPresent()){
-            log.error("Entreprise already exists with same name {} and idEntreprise {}", dto.getNom(), dto.getEmail());
-            throw new InvalidEntityException(
-                    "Une eEntreprise avec le même nom existe déjà dans cette entreprise et le même Email",
-                    ErrorCodes.CATEGORY_ALREADY_IN_USE
-            );
-        }
-        entreprise.setNom(dto.getNom());
-        entreprise.setEmail(dto.getEmail());
-        entreprise.setTel(dto.getTel());
-        //entreprise.setMotPasse(passwordEncoder.encode(dto.getMotPasse()));
-        return EntrepriseDto.fromEntity(
-                entrepriseRepository.save(entreprise)
-        );
     }
 
     @Override

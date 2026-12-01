@@ -22,9 +22,6 @@ public class Entreprise extends AbstractEntity{
     @Column(name = "tel")
     private String tel;
 
-    @Column(name = "motpassse")
-    private String motPasse;
-
     @OneToMany(mappedBy = "idEntreprise", cascade = CascadeType.ALL)
     @JsonIgnore
     private List<Utilisateur> utilisateurs;

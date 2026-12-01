@@ -6,6 +6,7 @@ import com.gestionStocks.gestionStock.exception.ErrorCodes;
 import com.gestionStocks.gestionStock.exception.InvalidEntityException;
 import com.gestionStocks.gestionStock.model.Categorie;
 import com.gestionStocks.gestionStock.repository.CategorieRepository;
+import com.gestionStocks.gestionStock.repository.EntrepriseRepository;
 import com.gestionStocks.gestionStock.service.CategorieService;
 import com.gestionStocks.gestionStock.validation.CategorieValidation;
 import lombok.extern.slf4j.Slf4j;
@@ -21,10 +22,12 @@ import java.util.stream.Collectors;
 public class CategorieServiceImpl implements CategorieService {
 
     private final CategorieRepository categorieRepository;
+    private final EntrepriseRepository entrepriseRepository;
 
     @Autowired
-    public CategorieServiceImpl(CategorieRepository categorieRepository){
+    public CategorieServiceImpl(CategorieRepository categorieRepository, EntrepriseRepository entrepriseRepository){
         this.categorieRepository = categorieRepository;
+        this.entrepriseRepository = entrepriseRepository;
     }
     @Override
     public CategorieDto save(CategorieDto dto) {
@@ -52,7 +55,6 @@ public class CategorieServiceImpl implements CategorieService {
         return CategorieDto.fromEntity(categorie);
     }
 
-
     @Override
     public CategorieDto update(CategorieDto dto) {
 
@@ -63,7 +65,7 @@ public class CategorieServiceImpl implements CategorieService {
         categorieRepository.findById(dto.getId()).orElseThrow(() -> new EntityNotFoundException("l'id est introuvable dans la BDD "+dto.getId(),ErrorCodes.CATEGORY_NOT_FOUND));
         return save(dto);
     }
-
+//pour Le super Admin
     @Override
     public List<CategorieDto> findAll() {
         return categorieRepository.findAll().stream()
@@ -73,16 +75,22 @@ public class CategorieServiceImpl implements CategorieService {
 
     @Override
     public List<CategorieDto> findByIdEntreprise(Integer idEntreprise) {
-        if (idEntreprise == null){
-            log.error("l'id is null");
-            throw new EntityNotFoundException("l'id est null "+idEntreprise,ErrorCodes.CATEGORY_NOT_FOUND);
+        if (idEntreprise == null) {
+            log.error("L'identifiant de l'entreprise est null");
+
+            throw new EntityNotFoundException(
+                    "L'identifiant de l'entreprise est obligatoire",
+                    ErrorCodes.CATEGORY_NOT_FOUND
+            );
         }
-        List<Categorie> categorieList = categorieRepository.findByIdEntreprise(idEntreprise);
-        if (categorieList.isEmpty()){
-            log.error("aucune Categorise n'a été trouver !!!");
-            return null;
+        if (!entrepriseRepository.existsById(idEntreprise)) {
+            throw new EntityNotFoundException(
+                    "Entreprise introuvable avec l'identifiant : " + idEntreprise,
+                    ErrorCodes.ENTREPRISE_NOT_FOUND
+            );
         }
-        return categorieRepository.findByIdEntreprise(idEntreprise)
+
+         return categorieRepository.findByIdEntreprise(idEntreprise)
                 .stream()
                 .map(CategorieDto::fromEntity)
                 .collect(Collectors.toList());

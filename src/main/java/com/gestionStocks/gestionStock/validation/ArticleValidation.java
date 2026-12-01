@@ -31,7 +31,6 @@ public class ArticleValidation {
           if (!StringUtils.hasLength(dto.getDespcrition())){
             errors.add("Veuillez renseigner la description de l'article");
           }
-
            */
         if (dto.getQuantite() == null){
             errors.add("Veuillez renseigner la quantite de l'article");
@@ -45,7 +44,6 @@ public class ArticleValidation {
         if (dto.getCategorie() == null){
             errors.add("Veuillez renseigner la categorie de l'article");
         }
-
 
           return errors;
     }

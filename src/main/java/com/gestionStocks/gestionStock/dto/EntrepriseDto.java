@@ -21,8 +21,6 @@ public class EntrepriseDto {
 
     private String tel;
 
-    private String motPasse;
-
     public static EntrepriseDto fromEntity(Entreprise entreprise){
         if (entreprise == null){
             return null;
@@ -32,7 +30,6 @@ public class EntrepriseDto {
                 .nom(entreprise.getNom())
                 .email(entreprise.getEmail())
                 .tel(entreprise.getTel())
-                .motPasse(entreprise.getMotPasse())
                 .build();
     }
     public static Entreprise toEntity(EntrepriseDto dto){
@@ -44,7 +41,6 @@ public class EntrepriseDto {
         entreprise.setNom(dto.getNom());
         entreprise.setEmail(dto.getEmail());
         entreprise.setTel(dto.getTel());
-        entreprise.setMotPasse(dto.getMotPasse());
 
         return entreprise;
     }

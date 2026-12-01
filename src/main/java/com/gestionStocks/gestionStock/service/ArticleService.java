@@ -14,10 +14,7 @@ public interface ArticleService {
     ArticleDto findByNomAndIdEntreprise(String nom,Integer idEntre);
     List<ArticleDto> findAll();
     List<ArticleDto> findAllByEntreprise(Integer idEntre);
-    //List<ArticleDto> findAllEntre(Integer id);
-
     List<ArticleDto> findAllArticleByIdCategory(Integer idCategory, Integer idEntreprise);
-   // List<LigneVentesDto> findHistoriqueVentesParArticle(Integer idArticle, Integer idEntreprise);
-
+    List<LigneVentesDto> findHistoriqueVentesParArticle(Integer idArticle, Integer idEntreprise);
     void delete(Integer id, Integer idEntreprise);
 }

@@ -1,16 +1,18 @@
+
 package com.gestionStocks.gestionStock.controller;
 
 import com.gestionStocks.gestionStock.dto.ArticleDto;
 import com.gestionStocks.gestionStock.dto.LigneVentesDto;
+import com.gestionStocks.gestionStock.dto.ResponseData;
+import com.gestionStocks.gestionStock.model.LigneVentes;
+import com.gestionStocks.gestionStock.repository.LigneVentesRepository;
 import com.gestionStocks.gestionStock.service.ArticleService;
+import com.gestionStocks.gestionStock.utils.ResponseMessages;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,138 +25,168 @@ import static com.gestionStocks.gestionStock.utils.Constante.APP_ROOT;
 public class ArticleController {
 
     private final ArticleService articleService;
+    private final LigneVentesRepository ligneVentesRepository;
 
-    @Autowired
-    public ArticleController(ArticleService articleService) {
+    public ArticleController(ArticleService articleService, LigneVentesRepository ligneVentesRepository) {
         this.articleService = articleService;
+        this.ligneVentesRepository = ligneVentesRepository;
     }
 
     @PostMapping(
-            value = "/create", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE
+            value = "/create",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE
     )
-    @Operation(
-            summary = "Créer un article",description = "creation d'un article"
-    )
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Article créé",
-                    content = @Content(schema = @Schema(implementation = ArticleDto.class))),
-            @ApiResponse(
-                    responseCode = "404", description = "Article invalide"
-            )
-    })
-    public ArticleDto save(@RequestBody ArticleDto dto) {
-        return articleService.save(dto);
+    @Operation(summary = "Créer un article")
+    public ResponseEntity<ResponseData<ArticleDto>> save(
+            @RequestBody ArticleDto dto) {
+
+        ArticleDto article = articleService.save(dto);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new ResponseData<>(
+                        String.format(ResponseMessages.CREATED, "Article"),
+                        article
+                ));
     }
+
+    // MODIFICATION
     @PutMapping(
-            value = "/modifie/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE
+            value = "/modifie/{id}",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE
     )
-    @Operation(
-            summary = "Modifier un article",description = "Cette methode permet de modifire un article"
+    @Operation(summary = "Modifier un article")
+    public ResponseEntity<ResponseData<ArticleDto>> update(
+            @PathVariable Integer id,
+            @RequestBody ArticleDto dto) {
 
+        dto.setId(id);
+
+        ArticleDto article = articleService.update(dto);
+
+        return ResponseEntity.ok(
+                new ResponseData<>(
+                        String.format(ResponseMessages.UPDATED, "Article"),
+                        article
+                )
+        );
+    }
+
+    // RECHERCHE PAR NOM
+    @GetMapping(
+            value = "/find-by-nom-Entreprise",
+            produces = MediaType.APPLICATION_JSON_VALUE
     )
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200", description = "Article modifié",
-                    content = @Content(schema = @Schema(implementation = ArticleDto.class))),
-            @ApiResponse(
-                    responseCode = "404", description = "Article non valide"
-            )
-    })
-    public ArticleDto update(@RequestBody ArticleDto dto) {
-        return articleService.update(dto);
+    @Operation(summary = "Rechercher un article par nom")
+    public ResponseEntity<ResponseData<ArticleDto>> findByNom(
+            @RequestParam String nom, @RequestParam Integer idEntre) {
+
+        ArticleDto article =
+                articleService.findByNomAndIdEntreprise(nom, idEntre);
+
+        return ResponseEntity.ok(
+                new ResponseData<>(
+                        String.format(ResponseMessages.FOUND, "Article"),
+                        article
+                )
+        );
+    }
+
+    // RECHERCHE PAR CODE
+    @GetMapping(
+            value = "/find-by-code",
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    @Operation(summary = "Rechercher un article par code")
+    public ResponseEntity<ResponseData<ArticleDto>> findByCode(
+            @RequestParam String codeArticle,
+            @RequestParam Integer idEntre) {
+
+        ArticleDto article =
+                articleService.findByCodeArticleAndIdEntreprise(codeArticle, idEntre);
+
+        return ResponseEntity.ok(
+                new ResponseData<>(
+                        String.format(ResponseMessages.FOUND, "Article"),
+                        article
+                )
+        );
+    }
+
+    // RECHERCHE PAR CATEGORIE ET ENTREPRISE
+    @GetMapping(
+            value = "/by-category",
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    @Operation(summary = "Lister les articles par catégorie et entreprise")
+    public ResponseEntity<ResponseData<List<ArticleDto>>> findByCategorieAndEntreprise(
+            @RequestParam Integer idCategorie,
+            @RequestParam Integer idEntreprise) {
+
+        List<ArticleDto> articles =
+                articleService.findAllArticleByIdCategory(idCategorie, idEntreprise);
+
+        return ResponseEntity.ok(
+                new ResponseData<>(
+                        String.format(ResponseMessages.FOUND, "Articles"),
+                        articles
+                )
+        );
     }
     @GetMapping(
-            value = "/find-by-nom", produces = MediaType.APPLICATION_JSON_VALUE
+            value = "/findAll-entreprise",
+            produces = MediaType.APPLICATION_JSON_VALUE
     )
-    @Operation(
-            summary = "Rechercher un article par code",description = "Cette methode permet de faire la rechercher par le nom"
-    )
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200", description = "Article trouvé",
-                    content = @Content(schema = @Schema(implementation = ArticleDto.class))
-            ),
-            @ApiResponse(
-                    responseCode = "404", description = "Article non trouvé"
-            )
-    })
-    public ArticleDto findByNom(@RequestParam String nom, @PathVariable Integer idEntre) {
-        return articleService.findByNomAndIdEntreprise(nom, idEntre);
+    // Tous les articles by entreprise
+    @Operation(summary = "Lister tous les articles de entreprise")
+    public ResponseEntity<ResponseData<List<ArticleDto>>> findAllByEntreprise(
+            @RequestParam Integer idEntreprise) {
+
+        List<ArticleDto> articles =
+                articleService.findAllByEntreprise(idEntreprise);
+
+        return ResponseEntity.ok(
+                new ResponseData<>(
+                        String.format(ResponseMessages.FOUND, "Articles"),
+                        articles
+                )
+        );
     }
+    //Historique par Article
     @GetMapping(
-            value = "/find-by-code", produces = MediaType.APPLICATION_JSON_VALUE
+            value = "/HistoriqueByArticle-entreprise",
+            produces = MediaType.APPLICATION_JSON_VALUE
     )
-    @Operation(
-            summary = "Rechercher un article par code",description = "Cette methode permet de faire la rechercher par le code"
-    )
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200", description = "Article trouvé",
-                    content = @Content(schema = @Schema(implementation = ArticleDto.class))),
-            @ApiResponse(
-                    responseCode = "404", description = "Article non trouvé"
-            )
-    })
-    public ArticleDto findByCode(@RequestParam String codeArticle, @PathVariable Integer idEntre) {
-        return articleService.findByCodeArticleAndIdEntreprise(codeArticle, idEntre);
+     @Operation(summary = "Historique des articles de entreprise")
+    public ResponseEntity<ResponseData<List<LigneVentesDto>>> findHistoriqueVentesParArticle(
+            @RequestParam Integer idArticle, @RequestParam Integer idEntreprise) {
+
+        List<LigneVentesDto> historiqueVentesParArticle =
+                articleService.findHistoriqueVentesParArticle(idArticle,idEntreprise);
+
+        return ResponseEntity.ok(
+                new ResponseData<>(
+                        String.format(ResponseMessages.FOUND, "Articles"),
+                        historiqueVentesParArticle
+                )
+        );
     }
-    @GetMapping(value = "/by-category", produces = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(
-            summary = "Lister les articles par catégorie et entreprise",description = "Cette methode permet d'afficher la liste des articles par category"
 
-    )
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200", description = "Liste des article par category"
-            )
-    })
-    public List<ArticleDto> findByCategorieAndEntreprise(
-            @RequestParam Integer idCategorie, @RequestParam Integer idEntreprise
-    ) {
-        return articleService.findAllArticleByIdCategory(idCategorie, idEntreprise);
-    }
-    /*
-    @GetMapping(
-            value = "/liste-articles", produces = MediaType.APPLICATION_JSON_VALUE
-    )
-    @Operation(
-            summary = "Lister les articles d'une entreprise",description = "Cette methode permet d'afficher la liste des articles"
+    // SUPPRESSION
+    @DeleteMapping("/delete/{id}")
+    @Operation(summary = "Supprimer un article")
+    public ResponseEntity<ResponseData<Void>> delete(
+            @PathVariable Integer id,
+            @RequestParam Integer idEntreprise) {
 
-    )
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200", description = "Liste des articles"
-            )
-    })
-    public List<ArticleDto> findAllByEntreprise(@RequestParam Integer idEntreprise) {
-        return articleService.findAllEntre(idEntreprise);
-    }
-    @GetMapping(value = "/historique-ventes", produces = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(
-            summary = "Historique des ventes d'un article par entreprise",description = "Cette methode permet d'afficher l'historique par article "
+        articleService.delete(id, idEntreprise);
 
-    )
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200", description = "L'historique des Ventes par article"
-            )
-    })
-
-    public List<LigneVentesDto> findHistoriqueVentes(
-            @RequestParam Integer idArticle, @RequestParam Integer idEntreprise
-    ) {
-        return articleService.findHistoriqueVentesParArticle(idArticle, idEntreprise);
-    }
-     */
-
-    @DeleteMapping(value = "/delete/{id}")
-    @Operation(summary = "Supprimer un article",description = "Cette methode permet de supprimer un article")
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200", description = "Article supprimé"
-            )
-    })
-    public void delete(@PathVariable Integer id,@RequestParam Integer idEntreprise) {
-        articleService.delete(id,idEntreprise);
+        return ResponseEntity.ok(
+                new ResponseData<>(
+                        String.format(ResponseMessages.DELETED, "Article"),
+                        null
+                )
+        );
     }
 }

@@ -1,4 +1,4 @@
-package com.gestionStocks.gestionStock.service.auth;
+/*package com.gestionStocks.gestionStock.service.auth;
 
 import com.gestionStocks.gestionStock.exception.EntityNotFoundException;
 import com.gestionStocks.gestionStock.exception.ErrorCodes;
@@ -36,4 +36,4 @@ public class CustomUserDetailsService implements UserDetailsService {
                         .toList()
         );
     }
-}
+}*/

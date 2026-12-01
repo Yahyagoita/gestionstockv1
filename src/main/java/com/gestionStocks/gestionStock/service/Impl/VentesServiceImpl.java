@@ -70,7 +70,7 @@ public class VentesServiceImpl implements VenteService {
             throw new InvalidEntityException("Une ou plusieur article n'a pas été dans la BDD", ErrorCodes.VENTE_NOT_FOUND, articleErrors);
         }
 
-        Client clientVerification = clientRepository.findByTelClient(dto.getTelClient())
+        Client clientVerification = clientRepository.findByTelClientAndIdEntreprise(dto.getTelClient(), dto.getIdEntreprise())
                 .orElseGet(() -> {
                     Client client = new Client();
                     client.setNomClient(dto.getNomClient());

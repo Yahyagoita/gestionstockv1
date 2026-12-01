@@ -1,4 +1,4 @@
-package com.gestionStocks.gestionStock.config;
+/*package com.gestionStocks.gestionStock.config;
 
 import com.gestionStocks.gestionStock.service.auth.CustomUserDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,6 +47,6 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-}
+}*/
 
 

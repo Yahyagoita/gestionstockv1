@@ -1,4 +1,4 @@
-package com.gestionStocks.gestionStock.service;
+/*package com.gestionStocks.gestionStock.service;
 
 import com.gestionStocks.gestionStock.dto.UtilisateurDto;
 import com.gestionStocks.gestionStock.model.Role;
@@ -18,3 +18,4 @@ public interface UtilisateurService {
     List<UtilisateurDto> findUtilisateurEntreprise(Integer idEntreprise);
     void delete(Integer id);
 }
+*/

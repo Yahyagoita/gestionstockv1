@@ -45,10 +45,15 @@ public class ArticleServiceImpl implements ArticleService {
             log.error("L'article is not valid {}",dto);
             throw new InvalidEntityException("L'article n'est pas valide", ErrorCodes.ARTICLE_NOT_VALID,errors);
         }
-       Optional<Article> article = articleRepository.findByNomAndCodeArticleAndIdEntreprise(dto.getNom(), dto.getCodeArticle(), dto.getIdEntreprise());
-        if (article.isPresent() && !article.get().getId().equals(dto.getId())){
+       Optional<Article> articleteste1 = articleRepository.findByNomAndCodeArticleAndIdEntreprise(dto.getNom(), dto.getCodeArticle(), dto.getIdEntreprise());
+        if (articleteste1.isPresent() && !articleteste1.get().getId().equals(dto.getId())){
             log.error("l'article avec le nom "+dto.getNom() +" ,de code: "+dto.getCodeArticle()+" existe déjà !!!");
             throw new InvalidEntityException("l'article avec le nom "+dto.getNom() +" ,de code: "+dto.getCodeArticle()+" existe déjà !!!",ErrorCodes.ARTICLE_ALREADY_IN_USE);
+        }
+        Optional<Article> articleteste2 = articleRepository.findByNomAndIdEntreprise(dto.getNom(), dto.getIdEntreprise());
+        if (articleteste2.isPresent() && !articleteste2.get().getId().equals(dto.getId())){
+            log.error("l'article avec le nom "+dto.getNom() +" existe déjà !!!");
+            throw new InvalidEntityException("l'article avec le nom "+dto.getNom()+ " existe déjà !!!",ErrorCodes.ARTICLE_ALREADY_IN_USE);
         }
         return ArticleDto.fromEntity(articleRepository.save(ArticleDto.toEntity(dto)));
     }
@@ -86,7 +91,7 @@ public class ArticleServiceImpl implements ArticleService {
             log.error("nom or l'id is null");
             return null;
         }
-        return articleRepository.findByCodeArticleAndIdEntreprise(nom,idEntre)
+        return articleRepository.findByNomAndIdEntreprise(nom,idEntre)
                 .map(ArticleDto::fromEntity)
                 .orElseThrow(() -> new EntityNotFoundException("l'article avec le nom "+nom+" est indisponible dans la BDD", ErrorCodes.ARTICLE_NOT_FOUND));
     }
@@ -133,12 +138,25 @@ public class ArticleServiceImpl implements ArticleService {
                 .map(ArticleDto::fromEntity)
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public List<LigneVentesDto> findHistoriqueVentesParArticle(Integer idArticle, Integer idEntreprise) {
+        if (idArticle == null || idEntreprise == null){
+            log.error("l'idArticle ou l'idEntreprise is null");
+            throw new EntityNotFoundException("l'id Article ou l'Entreprise est null");
+        }
+        return ligneVentesRepository.findByArticle_IdAndIdEntreprise(idArticle, idEntreprise)
+                .stream()
+                .map(LigneVentesDto::fromEntity)
+                .collect(Collectors.toList());
+    }
+
     @Override
     public void delete(Integer id,Integer idEntreprise) {
         if (id == null){
             log.error("L'id is null");
         }
-        List<LigneVentes> lig = articleRepository.findByligneVentes_IdAndIdEntreprise(id,idEntreprise);
+        List<LigneVentes> lig = ligneVentesRepository.findByArticle_IdAndIdEntreprise(id,idEntreprise);
         if (lig.isEmpty()){
             log.error("la liste est vide");
         }

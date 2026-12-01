@@ -1,4 +1,4 @@
-package com.gestionStocks.gestionStock.controller;
+/*package com.gestionStocks.gestionStock.controller;
 
 import com.gestionStocks.gestionStock.dto.UtilisateurDto;
 import com.gestionStocks.gestionStock.service.UtilisateurService;
@@ -139,3 +139,4 @@ public class UtilisateurController {
     }
 }
 
+*/

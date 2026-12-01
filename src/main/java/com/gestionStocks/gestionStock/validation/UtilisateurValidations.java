@@ -1,4 +1,4 @@
-package com.gestionStocks.gestionStock.validation;
+/*package com.gestionStocks.gestionStock.validation;
 
 import com.gestionStocks.gestionStock.dto.UtilisateurDto;
 import org.springframework.util.StringUtils;
@@ -40,3 +40,4 @@ public class UtilisateurValidations {
         return errors;
     }
 }
+*/

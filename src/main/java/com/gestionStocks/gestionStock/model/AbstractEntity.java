@@ -10,22 +10,22 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.io.Serializable;
 import java.time.Instant;
 
-@EntityListeners(AuditingEntityListener.class)
 @Data
 @MappedSuperclass
-public class AbstractEntity implements Serializable {
+@EntityListeners(AuditingEntityListener.class)
+public abstract class AbstractEntity implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
     @CreatedDate
-    @Column(name = "dateCreation", nullable = false)
+    @Column(name = "date_creation", nullable = false, updatable = false)
     @JsonIgnore
     private Instant creationDate;
 
     @LastModifiedDate
-    @Column(name = "dateModification", nullable = false)
+    @Column(name = "date_modification", nullable = false)
     @JsonIgnore
-    private  Instant dateModification;
+    private Instant dateModification;
 }

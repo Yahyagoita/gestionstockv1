@@ -16,6 +16,12 @@ public class LigneVentesValidation {
         if(dto.getIdEntreprise() == null){
             errors.add("Veuillez rensegner l'id de l'Entreprise");
         }
+        if(dto.getArticle() == null){
+            errors.add("Veuillez rensegner l'id de l'Article");
+        }
+        if(dto.getVentes() == null){
+            errors.add("Veuillez rensegner l'id du vente");
+        }
         return errors;
 
     }

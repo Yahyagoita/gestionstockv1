@@ -1,16 +1,16 @@
+
 package com.gestionStocks.gestionStock.controller;
 
 import com.gestionStocks.gestionStock.dto.MvtStckDto;
+import com.gestionStocks.gestionStock.dto.ResponseData;
 import com.gestionStocks.gestionStock.model.TypeMvt;
 import com.gestionStocks.gestionStock.service.MvtStckService;
+import com.gestionStocks.gestionStock.utils.ResponseMessages;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,100 +18,112 @@ import java.util.List;
 import static com.gestionStocks.gestionStock.utils.Constante.APP_ROOT;
 
 @RestController
-@RequestMapping(APP_ROOT+"/mvtStock")
-@Slf4j
+@RequestMapping(APP_ROOT + "/mvtStock")
+@Tag(name = "Mouvements de stock", description = "Gestion des mouvements de stock")
 public class MvtStckController {
 
-    private MvtStckService mvtStckService;
-    @Autowired
-    public MvtStckController(MvtStckService mvtStckService){
+    private final MvtStckService mvtStckService;
+
+    public MvtStckController(MvtStckService mvtStckService) {
         this.mvtStckService = mvtStckService;
     }
+
+    // CREATION D'UN MOUVEMENT DE STOCK
     @PostMapping(
-            value = "/create", consumes = MediaType.APPLICATION_JSON_VALUE,produces = MediaType.APPLICATION_JSON_VALUE
+            value = "/create",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE
     )
-    @Operation(
-            summary = "faire un ajoute ou sortie de stock", description = "cette methode permet d'ajouter ou dimunierle Stock"
-    )
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",description = "Mvt creer ",
-                    content = @Content(
-                            schema = @Schema(implementation = MvtStckDto.class)
-            )),
-            @ApiResponse(
-                    responseCode = "400", description = "Mvt invalide"
-            )
-    })
-    public MvtStckDto save(@RequestBody MvtStckDto dto){
-        return mvtStckService.saveEntreeSORTIE(dto);
+    @Operation(summary = "Créer une entrée ou sortie de stock")
+    public ResponseEntity<ResponseData<MvtStckDto>> save(
+            @RequestBody MvtStckDto dto) {
+
+        MvtStckDto mouvement = mvtStckService.saveEntreeSORTIE(dto);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new ResponseData<>(
+                        String.format(ResponseMessages.CREATED, "Mouvement de stock"),
+                        mouvement
+                ));
     }
+
+    // MODIFICATION D'UN MOUVEMENT DE STOCK
     @PutMapping(
-            value = "/update", consumes = MediaType.APPLICATION_JSON_VALUE,produces = MediaType.APPLICATION_JSON_VALUE
+            value = "/update",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE
     )
-    @Operation(
-            summary = "modifier un ajoute ou sortie de stock",description = "cette methode permet modifier Stock"
-    )
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",description = "Mvt modifier ",
-                    content = @Content(
-                            schema = @Schema(implementation = MvtStckDto.class)
-                    )),
-            @ApiResponse(
-                    responseCode = "400", description = "Mvt invalide"
-            )
-    })
-    public MvtStckDto update(@RequestBody MvtStckDto dto){
-        return mvtStckService.updateEntreeSortie(dto);
-    }
-    @GetMapping(
-            value = "/ListeENTREouSORTIE/{idEntreprise}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE
-    )
-    @Operation(
-            summary = "La liste des ENTREouSORTIEMvts",description = "Methode qui affiche la Liste des ENTREouSORTIEMvts"
-    )
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",description = "Liste des Mvts"
-            )
-    })
-    public List<MvtStckDto> listMvtENTREouSORTIE(@PathVariable Integer idEntreprise, @RequestParam TypeMvt typeMvt){
-        log.error("ok");
-        return mvtStckService.findAllByEntrepriseByType(idEntreprise, typeMvt);
-    }
-    @GetMapping(
-            value = "/ListeMvt/{idEntreprise}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE
-    )
-    @Operation(
-            summary = "La liste des mvt",description = "Methode qui affiche la Liste des Mvts"
-    )
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",description = "Liste des Mvts"
-            )
-    })
-    public List<MvtStckDto> listMvt(@PathVariable Integer idEntreprise){
-        log.error("ok pour la liste total");
-        return mvtStckService.findAllByEntreprise(idEntreprise);
+    @Operation(summary = "Modifier un mouvement de stock")
+    public ResponseEntity<ResponseData<MvtStckDto>> update(
+            @RequestBody MvtStckDto dto) {
+
+        MvtStckDto mouvement = mvtStckService.updateEntreeSortie(dto);
+
+        return ResponseEntity.ok(
+                new ResponseData<>(
+                        String.format(ResponseMessages.UPDATED, "Mouvement de stock"),
+                        mouvement
+                )
+        );
     }
 
-    @DeleteMapping(value = "/delete/{id}")
-    @Operation(
-            summary = "Supp un Mvt ", description = "Methode pour supprimer un Mvt"
+    // LISTE DES ENTREES OU SORTIES PAR ENTREPRISE ET TYPE
+    @GetMapping(
+            value = "/ListeENTREouSORTIE/{idEntreprise}",
+            produces = MediaType.APPLICATION_JSON_VALUE
     )
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",description = "Mvt Supprimer ",
-                    content = @Content(
-                            schema = @Schema(implementation = MvtStckDto.class)
-                    )),
-            @ApiResponse(
-                    responseCode = "400", description = "Mvt invalide"
-            )
-    })
-    public void delete(@PathVariable Integer id){
+    @Operation(summary = "Lister les entrées ou sorties de stock par entreprise et type")
+    public ResponseEntity<ResponseData<List<MvtStckDto>>> listMvtENTREouSORTIE(
+            @PathVariable Integer idEntreprise,
+            @RequestParam TypeMvt typeMvt) {
+
+        List<MvtStckDto> mouvements =
+                mvtStckService.findAllByEntrepriseByType(idEntreprise, typeMvt);
+
+        return ResponseEntity.ok(
+                new ResponseData<>(
+                        String.format(ResponseMessages.FOUND, "Mouvements de stock"),
+                        mouvements
+                )
+        );
+    }
+
+    // LISTE DE TOUS LES MOUVEMENTS PAR ENTREPRISE
+    @GetMapping(
+            value = "/ListeMvt/{idEntreprise}",
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    @Operation(summary = "Lister tous les mouvements de stock d'une entreprise")
+    public ResponseEntity<ResponseData<List<MvtStckDto>>> listMvt(
+            @PathVariable Integer idEntreprise) {
+
+        List<MvtStckDto> mouvements =
+                mvtStckService.findAllByEntreprise(idEntreprise);
+
+        return ResponseEntity.ok(
+                new ResponseData<>(
+                        String.format(ResponseMessages.FOUND, "Mouvements de stock"),
+                        mouvements
+                )
+        );
+    }
+
+    // SUPPRESSION D'UN MOUVEMENT DE STOCK
+    @DeleteMapping(
+            value = "/delete/{id}",
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    @Operation(summary = "Supprimer un mouvement de stock")
+    public ResponseEntity<ResponseData<Void>> delete(
+            @PathVariable Integer id) {
+
         mvtStckService.delete(id);
-    }
 
+        return ResponseEntity.ok(
+                new ResponseData<>(
+                        String.format(ResponseMessages.DELETED, "Mouvement de stock"),
+                        null
+                )
+        );
+    }
 }

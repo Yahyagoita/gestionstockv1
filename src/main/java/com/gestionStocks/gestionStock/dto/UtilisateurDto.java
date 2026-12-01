@@ -1,4 +1,4 @@
-package com.gestionStocks.gestionStock.dto;
+/*package com.gestionStocks.gestionStock.dto;
 
 import com.gestionStocks.gestionStock.model.Entreprise;
 import com.gestionStocks.gestionStock.model.Role;
@@ -63,4 +63,4 @@ public class UtilisateurDto {
         return utilisateur;
     }
 }
-
+*/

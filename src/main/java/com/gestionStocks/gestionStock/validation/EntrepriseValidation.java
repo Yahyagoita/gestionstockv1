@@ -1,3 +1,4 @@
+
 package com.gestionStocks.gestionStock.validation;
 
 import com.gestionStocks.gestionStock.dto.EntrepriseDto;
@@ -8,28 +9,27 @@ import java.util.List;
 
 public class EntrepriseValidation {
 
-    public static List<String> validate(EntrepriseDto dto){
-        List<String> errors = new ArrayList<>();
-        if (dto == null){
-            errors.add("Veuillez rensegner le nom de l'Entreprise");
-            errors.add("Veuillez rensegner le mail de l'Entreprise");
-            errors.add("Veuillez rensegner le mot de passe de l'Entreprise");
-            errors.add("Veuillez rensegner le numero de telephone de l'Entreprise");
+    public static List<String> validate(EntrepriseDto dto) {
 
+        List<String> errors = new ArrayList<>();
+
+        if (dto == null) {
+            errors.add("Veuillez renseigner les informations de l'entreprise.");
             return errors;
         }
-        if (!StringUtils.hasLength(dto.getNom())){
-            errors.add("Veuillez rensegner le nom de l'Entreprise");
+
+        if (!StringUtils.hasText(dto.getNom())) {
+            errors.add("Veuillez renseigner le nom de l'entreprise.");
         }
-        if (!StringUtils.hasLength(dto.getEmail())){
-            errors.add("Veuillez rensegner le mail de l'Entreprise");
+
+        if (!StringUtils.hasText(dto.getEmail())) {
+            errors.add("Veuillez renseigner le mail de l'entreprise.");
         }
-        if (!StringUtils.hasLength(dto.getMotPasse())){
-            errors.add("Veuillez rensegner le mot de passe de l'Entreprise");
+
+        if (!StringUtils.hasText(dto.getTel())) {
+            errors.add("Veuillez renseigner le numéro de téléphone de l'entreprise.");
         }
-        if (!StringUtils.hasLength(dto.getTel())){
-            errors.add("Veuillez rensegner le numero de telephone de l'Entreprise");
-        }
+
         return errors;
     }
 }

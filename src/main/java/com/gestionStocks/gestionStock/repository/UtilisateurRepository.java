@@ -1,4 +1,4 @@
-package com.gestionStocks.gestionStock.repository;
+/*package com.gestionStocks.gestionStock.repository;
 
 import com.gestionStocks.gestionStock.model.Role;
 import com.gestionStocks.gestionStock.model.Utilisateur;
@@ -15,3 +15,4 @@ public interface UtilisateurRepository extends JpaRepository<Utilisateur,Integer
     List<Utilisateur> findByIdEntreprise_Id(Integer idEntreprise);
     List<Role> findByid(Integer id);
 }
+*/
