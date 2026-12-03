@@ -39,6 +39,7 @@ public class ArticleDto {
                 .id(article.getId())
                 .categorie(article.getCategorie().getId())
                 .nom(article.getNom())
+                .codeArticle(article.getCodeArticle())
                 .despcrition(article.getDespcrition())
                 .quantite(article.getQuantite())
                 .prixUnitaire(article.getPrixUnitaire())

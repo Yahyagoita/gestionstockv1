@@ -33,7 +33,7 @@ public class CategorieController {
             consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE
     )
-    @Operation(summary = "Créer une catégorie")
+    @Operation(summary = "Création d'une catégorie")
     public ResponseEntity<ResponseData<CategorieDto>> save(
             @RequestBody CategorieDto dto) {
 
@@ -111,10 +111,7 @@ public class CategorieController {
     @Operation(summary = "Lister les catégories d'une entreprise")
     public ResponseEntity<ResponseData<List<CategorieDto>>> findByIdEntreprise(
             @PathVariable Integer idEntreprise) {
-
-        List<CategorieDto> categories =
-                categorieService.findByIdEntreprise(idEntreprise);
-
+        List<CategorieDto> categories = categorieService.findByIdEntreprise(idEntreprise);
         return ResponseEntity.ok(
                 new ResponseData<>(
                         String.format(ResponseMessages.FOUND, "Catégories"),

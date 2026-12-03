@@ -68,17 +68,13 @@ public class RoleController {
 
     // RECHERCHE PAR NOM ET ENTREPRISE
     @GetMapping(
-            value = "/liste-roles",
+            value = "/Recherche-roles-byNom",
             produces = MediaType.APPLICATION_JSON_VALUE
     )
     @Operation(summary = "Lister les rôles par nom et entreprise")
-    public ResponseEntity<ResponseData<List<RoleDto>>> listeRole(
-            @RequestParam String nom,
-            @RequestParam Integer idEntreprise) {
-
-        List<RoleDto> roles =
-                roleService.findByNomRoleAndIdEntreprise(nom, idEntreprise);
-
+    public ResponseEntity<ResponseData<RoleDto>> listeRole(
+            @RequestParam String nom, @RequestParam Integer idEntreprise) {
+        RoleDto roles = roleService.findByNomRoleAndIdEntreprise(nom, idEntreprise);
         return ResponseEntity.ok(
                 new ResponseData<>(
                         String.format(ResponseMessages.FOUND, "Rôles"),
@@ -95,10 +91,7 @@ public class RoleController {
     @Operation(summary = "Lister les rôles d'une entreprise")
     public ResponseEntity<ResponseData<List<RoleDto>>> listeRoleByEntreprise(
             @RequestParam Integer idEntreprise) {
-
-        List<RoleDto> roles =
-                roleService.findAllByEntreprise(idEntreprise);
-
+        List<RoleDto> roles = roleService.findAllByEntreprise(idEntreprise);
         return ResponseEntity.ok(
                 new ResponseData<>(
                         String.format(ResponseMessages.FOUND, "Rôles"),
@@ -115,9 +108,7 @@ public class RoleController {
     @Operation(summary = "Rechercher un rôle par ID")
     public ResponseEntity<ResponseData<RoleDto>> findById(
             @PathVariable Integer id) {
-
         RoleDto role = roleService.findById(id);
-
         return ResponseEntity.ok(
                 new ResponseData<>(
                         String.format(ResponseMessages.FOUND, "Rôle"),

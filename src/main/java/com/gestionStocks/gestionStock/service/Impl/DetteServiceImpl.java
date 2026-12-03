@@ -71,7 +71,7 @@ public class DetteServiceImpl implements DetteService {
     }
 
     @Override
-    public List<DetteDto> findByIdclientAndIdEntreprise(Integer idClient, Integer idEntre) {
+    public List<DetteDto> findByIdclientHistoriqueAndIdEntreprise(Integer idClient, Integer idEntre) {
         if (idClient == null || idEntre ==null){
             log.error("l'id du client ou de l'entreprise is null");
             throw new EntityNotFoundException("l'id du client ou de l'entreprise", ErrorCodes.DETTE_NOT_FOUND );
@@ -82,15 +82,49 @@ public class DetteServiceImpl implements DetteService {
                 .collect(Collectors.toList());
     }
     @Override
-    public List<DetteDto> findAllEntreprise(Integer idEntre) {
-        if (idEntre ==null){
-            log.error("l'id de l'entreprise is null");
-            throw new EntityNotFoundException("l'id de l'entreprise", ErrorCodes.DETTE_NOT_FOUND);
+    public List<DetteDto> findDerniereDetteEntreprise(Integer idEntreprise) {
+        if (idEntreprise == null) {
+            log.error("L'id de l'entreprise est null");
+            throw new EntityNotFoundException(
+                    "L'id de l'entreprise",
+                    ErrorCodes.DETTE_NOT_FOUND
+            );
+        }
+        return detteRepository.findDerniereDetteParClient(idEntreprise)
+                .stream()
+                .map(DetteDto::fromEntity)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<DetteDto> findAllDetteEntreprise(Integer idEntre) {
+        if (idEntre == null) {
+            log.error("L'id de l'entreprise est null");
+            throw new EntityNotFoundException(
+                    "L'id de l'entreprise",
+                    ErrorCodes.DETTE_NOT_FOUND
+            );
         }
         return detteRepository.findAllByIdEntreprise(idEntre)
                 .stream()
                 .map(DetteDto::fromEntity)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public DetteDto findDerniereDetteParClient(
+            Integer idEntreprise, Integer idClient) {
+
+        if (idEntreprise == null || idClient == null) {
+            throw new EntityNotFoundException(
+                    "Entreprise ou client introuvable",
+                    ErrorCodes.DETTE_NOT_FOUND
+            );
+        }
+        return detteRepository.findDerniereDetteParClient(idEntreprise, idClient)
+                .map(DetteDto::fromEntity)
+                .orElseThrow(
+                        () -> new EntityNotFoundException("le client n'a pas de dette actif",ErrorCodes.DETTE_NOT_FOUND));
     }
 
     @Override

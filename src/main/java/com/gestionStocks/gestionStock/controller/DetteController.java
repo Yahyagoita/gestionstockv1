@@ -36,9 +36,7 @@ public class DetteController {
     @Operation(summary = "Créer une dette")
     public ResponseEntity<ResponseData<DetteDto>> save(
             @RequestBody DetteDto dto) {
-
         DetteDto dette = detteService.recouvrement(dto);
-
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new ResponseData<>(
                         String.format(ResponseMessages.CREATED, "Dette"),
@@ -55,9 +53,7 @@ public class DetteController {
     @Operation(summary = "Modifier une dette")
     public ResponseEntity<ResponseData<DetteDto>> update(
             @RequestBody DetteDto dto) {
-
         DetteDto dette = detteService.updaterecouvrement(dto);
-
         return ResponseEntity.ok(
                 new ResponseData<>(
                         String.format(ResponseMessages.UPDATED, "Dette"),
@@ -66,19 +62,15 @@ public class DetteController {
         );
     }
 
-    // RECHERCHE DES DETTES PAR CLIENT ET ENTREPRISE
+    // Historique DES Recouvrement PAR CLIENT ET ENTREPRISE
     @GetMapping(
             value = "/findByclient/{idcl}/{idEntre}",
             produces = MediaType.APPLICATION_JSON_VALUE
     )
-    @Operation(summary = "Rechercher les dettes d'un client")
+    @Operation(summary = "Historique des recouvrement de dette d'un client")
     public ResponseEntity<ResponseData<List<DetteDto>>> findBydetteclient(
-            @PathVariable Integer idcl,
-            @PathVariable Integer idEntre) {
-
-        List<DetteDto> dettes =
-                detteService.findByIdclientAndIdEntreprise(idcl, idEntre);
-
+            @PathVariable Integer idcl, @PathVariable Integer idEntre) {
+        List<DetteDto> dettes = detteService.findByIdclientHistoriqueAndIdEntreprise(idcl, idEntre);
         return ResponseEntity.ok(
                 new ResponseData<>(
                         String.format(ResponseMessages.FOUND, "Dettes"),
@@ -87,22 +79,51 @@ public class DetteController {
         );
     }
 
-    // RECHERCHE DE TOUTES LES DETTES D'UNE ENTREPRISE
+    // RECHERCHE DE TOUTES LES Dernier DETTES D'UNE ENTREPRISE
     @GetMapping(
-            value = "/findByAllclient/{idEntre}",
+            value = "/derniere-dette-par-client/{idEntreprise}",
             produces = MediaType.APPLICATION_JSON_VALUE
     )
-    @Operation(summary = "Lister toutes les dettes d'une entreprise")
-    public ResponseEntity<ResponseData<List<DetteDto>>> findByAlldetteclient(
-            @PathVariable Integer idEntre) {
+    @Operation(summary = "Toutes les dettes actifs d'une entreprise")
+    public ResponseEntity<ResponseData<List<DetteDto>>> findDerniereDetteEntreprise(@PathVariable Integer idEntreprise) {
 
-        List<DetteDto> dettes =
-                detteService.findAllEntreprise(idEntre);
+        List<DetteDto> dettes = detteService.findDerniereDetteEntreprise(idEntreprise);
 
         return ResponseEntity.ok(
                 new ResponseData<>(
                         String.format(ResponseMessages.FOUND, "Dettes"),
                         dettes
+                )
+        );
+    }
+    // RECHERCHE DE TOUTES LES Recouvrelent D'UNE ENTREPRISE
+    @GetMapping(
+            value = "/all-recovrement/{idEntreprise}",
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    @Operation(summary = "Lister toutes les recouvrement d'une entreprise")
+    public ResponseEntity<ResponseData<List<DetteDto>>> findDetteEntreprise(@PathVariable Integer idEntreprise) {
+        List<DetteDto> dettes = detteService.findAllDetteEntreprise(idEntreprise);
+        return ResponseEntity.ok(
+                new ResponseData<>(
+                        String.format(ResponseMessages.FOUND, "Dettes"),
+                        dettes
+                )
+        );
+    }
+    // RECHERCHE DE LA DERNIERE Recouvrement D'UN CLIENT
+    @GetMapping(
+            value = "/derniere-dette/{idEntreprise}/{idClient}",
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    @Operation(summary = "Afficher la dernière dette d'un client de l'entreprise")
+    public ResponseEntity<ResponseData<DetteDto>> findDerniereDetteParClient(
+            @PathVariable Integer idEntreprise, @PathVariable Integer idClient) {
+        DetteDto dette = detteService.findDerniereDetteParClient(idEntreprise, idClient);
+        return ResponseEntity.ok(
+                new ResponseData<>(
+                        String.format(ResponseMessages.FOUND, "Dette"),
+                        dette
                 )
         );
     }

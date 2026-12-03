@@ -37,9 +37,7 @@ public class MvtStckController {
     @Operation(summary = "Créer une entrée ou sortie de stock")
     public ResponseEntity<ResponseData<MvtStckDto>> save(
             @RequestBody MvtStckDto dto) {
-
         MvtStckDto mouvement = mvtStckService.saveEntreeSORTIE(dto);
-
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new ResponseData<>(
                         String.format(ResponseMessages.CREATED, "Mouvement de stock"),
@@ -74,12 +72,8 @@ public class MvtStckController {
     )
     @Operation(summary = "Lister les entrées ou sorties de stock par entreprise et type")
     public ResponseEntity<ResponseData<List<MvtStckDto>>> listMvtENTREouSORTIE(
-            @PathVariable Integer idEntreprise,
-            @RequestParam TypeMvt typeMvt) {
-
-        List<MvtStckDto> mouvements =
-                mvtStckService.findAllByEntrepriseByType(idEntreprise, typeMvt);
-
+            @PathVariable Integer idEntreprise, @RequestParam TypeMvt typeMvt) {
+        List<MvtStckDto> mouvements = mvtStckService.findAllByEntrepriseByType(idEntreprise, typeMvt);
         return ResponseEntity.ok(
                 new ResponseData<>(
                         String.format(ResponseMessages.FOUND, "Mouvements de stock"),
@@ -96,10 +90,7 @@ public class MvtStckController {
     @Operation(summary = "Lister tous les mouvements de stock d'une entreprise")
     public ResponseEntity<ResponseData<List<MvtStckDto>>> listMvt(
             @PathVariable Integer idEntreprise) {
-
-        List<MvtStckDto> mouvements =
-                mvtStckService.findAllByEntreprise(idEntreprise);
-
+        List<MvtStckDto> mouvements = mvtStckService.findAllByEntreprise(idEntreprise);
         return ResponseEntity.ok(
                 new ResponseData<>(
                         String.format(ResponseMessages.FOUND, "Mouvements de stock"),

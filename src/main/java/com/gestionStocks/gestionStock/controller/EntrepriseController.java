@@ -3,6 +3,7 @@ package com.gestionStocks.gestionStock.controller;
 
 import com.gestionStocks.gestionStock.dto.EntrepriseDto;
 import com.gestionStocks.gestionStock.dto.ResponseData;
+import com.gestionStocks.gestionStock.model.Entreprise;
 import com.gestionStocks.gestionStock.service.EntrepriseService;
 import com.gestionStocks.gestionStock.utils.ResponseMessages;
 import io.swagger.v3.oas.annotations.Operation;
@@ -11,6 +12,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 import static com.gestionStocks.gestionStock.utils.Constante.APP_ROOT;
 
@@ -72,13 +75,26 @@ public class EntrepriseController {
     @Operation(summary = "Rechercher une entreprise par ID")
     public ResponseEntity<ResponseData<EntrepriseDto>> findById(
             @PathVariable Integer id) {
-
         EntrepriseDto entreprise = entrepriseService.findById(id);
-
         return ResponseEntity.ok(
                 new ResponseData<>(
                         String.format(ResponseMessages.FOUND, "Entreprise"),
                         entreprise
+                )
+        );
+    }
+
+    @GetMapping(
+            value = "/All",
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    @Operation(summary = "Lister tous les entreprises ")
+    public ResponseEntity<ResponseData<List<EntrepriseDto>>> findAll() {
+        List<EntrepriseDto> entreprises = entrepriseService.findByAll();
+        return ResponseEntity.ok(
+                new ResponseData<>(
+                        String.format(ResponseMessages.FOUND, "Entreprise"),
+                        entreprises
                 )
         );
     }

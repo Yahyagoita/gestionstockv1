@@ -10,7 +10,11 @@ import java.util.List;
 
 @Repository
 public interface LigneVentesRepository extends JpaRepository<LigneVentes,Integer> {
-    List<LigneVentes> findByIdEntreprise(Integer id);
+    List<LigneVentes> findByIdEntrepriseOrderByCreationDateDesc(Integer id);
     List<LigneVentes> findAllByVentes(Ventes ventes);
     List<LigneVentes> findByArticle_IdAndIdEntreprise(Integer idArticle, Integer idEntreprise);
+    List<LigneVentes> findByArticle_IdAndIdEntrepriseOrderByCreationDateDesc(
+            Integer idArticle,
+            Integer idEntreprise
+    );
 }

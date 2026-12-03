@@ -9,7 +9,9 @@ import java.util.List;
 public interface DetteService {
     DetteDto recouvrement(DetteDto dto);
     DetteDto updaterecouvrement(DetteDto dto);
-    List<DetteDto> findByIdclientAndIdEntreprise(Integer idClient, Integer idEntre);
-    List<DetteDto> findAllEntreprise(Integer idEntre);
+    List<DetteDto> findByIdclientHistoriqueAndIdEntreprise(Integer idClient, Integer idEntre);
+    List<DetteDto> findDerniereDetteEntreprise(Integer idEntre);
+    List<DetteDto> findAllDetteEntreprise(Integer idEntre);
+    DetteDto findDerniereDetteParClient(Integer idEntreprise, Integer idClient);
     void delete(Integer id);
 }

@@ -183,7 +183,7 @@ public class VentesServiceImpl implements VenteService {
             log.error("l'id is null");
             throw new EntityNotFoundException("l'id est null");
         }
-        return ligneVentesRepository.findByIdEntreprise(id)
+        return ligneVentesRepository.findByIdEntrepriseOrderByCreationDateDesc(id)
                 .stream()
                 .map(LigneVentesDto::fromEntity)
                 .collect(Collectors.toList());
@@ -196,12 +196,15 @@ public class VentesServiceImpl implements VenteService {
             throw new EntityNotFoundException("l'id est null");
         }
         Ventes ventes = ventesRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("la vente que voullez supprimer est introuvable dans BDD",ErrorCodes.VENTE_NOT_FOUND));
+        List<Dette> ancienDette = detteRepository.findByVentes_Id(id);
+        for (Dette dette:ancienDette){
+            detteRepository.deleteById(dette.getId());
+        }
         List<LigneVentes> ligneVentes = ligneVentesRepository.findAllByVentes(ventes);
         ligneVentes.forEach(ligneVentes1 -> {
             mvtStckService.delete(ligneVentes1.getId());
             ligneVentesRepository.deleteById(ligneVentes1.getId());
         });
-        ventesRepository.deleteById(ventes.getId());
 
     }
     private BigDecimal calcul(BigDecimal qte, BigDecimal pu){

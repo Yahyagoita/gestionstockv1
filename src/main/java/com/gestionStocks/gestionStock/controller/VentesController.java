@@ -57,9 +57,7 @@ public class VentesController {
     public ResponseEntity<ResponseData<VentesDto>> update(
             @PathVariable Integer id,
             @RequestBody VentesDto dto) {
-
         dto.setId(id);
-
         VentesDto vente = venteService.update(dto);
 
         return ResponseEntity.ok(
@@ -77,9 +75,7 @@ public class VentesController {
     )
     @Operation(summary = "Lister toutes les ventes")
     public ResponseEntity<ResponseData<List<VentesDto>>> findAll() {
-
         List<VentesDto> ventes = venteService.findAll();
-
         return ResponseEntity.ok(
                 new ResponseData<>(
                         String.format(ResponseMessages.FOUND, "Ventes"),
@@ -96,9 +92,7 @@ public class VentesController {
     @Operation(summary = "Lister toutes les ventes par entreprise")
     public ResponseEntity<ResponseData<List<VentesDto>>> findByVenetesEntreprise(
             @RequestParam Integer id) {
-
         List<VentesDto> ventes = venteService.findAllByEntreprise(id);
-
         return ResponseEntity.ok(
                 new ResponseData<>(
                         String.format(ResponseMessages.FOUND, "Ventes"),
@@ -107,7 +101,7 @@ public class VentesController {
         );
     }
 
-    // HISTORIQUE DES VENTES
+    // HISTORIQUE DES Ligne de Vente
     @GetMapping(
             value = "/historique/{id}",
             produces = MediaType.APPLICATION_JSON_VALUE
@@ -115,9 +109,7 @@ public class VentesController {
     @Operation(summary = "Consulter l'historique d'une vente")
     public ResponseEntity<ResponseData<List<LigneVentesDto>>> historique(
             @PathVariable Integer id) {
-
         List<LigneVentesDto> historique = venteService.historique(id);
-
         return ResponseEntity.ok(
                 new ResponseData<>(
                         String.format(ResponseMessages.FOUND, "Historique des ventes"),

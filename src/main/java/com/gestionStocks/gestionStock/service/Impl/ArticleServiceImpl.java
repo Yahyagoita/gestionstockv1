@@ -55,12 +55,15 @@ public class ArticleServiceImpl implements ArticleService {
             log.error("l'article avec le nom "+dto.getNom() +" existe déjà !!!");
             throw new InvalidEntityException("l'article avec le nom "+dto.getNom()+ " existe déjà !!!",ErrorCodes.ARTICLE_ALREADY_IN_USE);
         }
-        return ArticleDto.fromEntity(articleRepository.save(ArticleDto.toEntity(dto)));
+
+                return ArticleDto.fromEntity(articleRepository.save(ArticleDto.toEntity(dto)));
     }
     @Override
     public ArticleDto update(ArticleDto dto) {
-        articleRepository.findById(dto.getId()).orElseThrow(() -> new EntityNotFoundException("larticle que vous voullez modifier est introuvable dans BDD "));
-        return save(dto);
+       Article article =articleRepository.findById(dto.getId()).orElseThrow(
+               () -> new EntityNotFoundException("larticle que vous voullez modifier est introuvable dans BDD "));
+       dto.setQuantite(article.getQuantite());
+       return save(dto);
     }
 
     @Override

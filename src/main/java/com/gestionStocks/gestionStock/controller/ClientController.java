@@ -68,7 +68,7 @@ public class ClientController {
 
     // RECHERCHE DE TOUS LES CLIENTS PAR ENTREPRISE
     @GetMapping(
-            value = "/findAllClient",
+            value = "/findAllClientByEntreprise",
             produces = MediaType.APPLICATION_JSON_VALUE
     )
     @Operation(summary = "Lister les clients d'une entreprise")

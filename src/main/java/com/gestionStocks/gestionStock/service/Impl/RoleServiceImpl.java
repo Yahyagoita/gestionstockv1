@@ -81,13 +81,14 @@ public class RoleServiceImpl implements RoleService {
         return roleRepository.findById(id).map(RoleDto::fromEntity).orElseThrow(() -> new EntityNotFoundException("le Role avec l'id "+id,ErrorCodes.ROLE_NOT_FOUND));
     }
     @Override
-    public List<RoleDto> findByNomRoleAndIdEntreprise(String nom, Integer idEntreprise) {
+    public RoleDto findByNomRoleAndIdEntreprise(String nom, Integer idEntreprise) {
         if (nom == null || idEntreprise == null){
             log.error("le nom ou l'identreprise est null");
             throw new EntityNotFoundException("le nom ou l'identreprise est null");
         }
-        List<Role> listRoleEntreprise = roleRepository.findByIdEntrepriseAndNomRole(idEntreprise,nom);
-        return listRoleEntreprise.stream().map(RoleDto::fromEntity).collect(Collectors.toList());
+        return roleRepository.findByIdEntrepriseAndNomRole(idEntreprise, nom).map(RoleDto::fromEntity)
+                .orElseThrow(
+                () -> new EntityNotFoundException("Role introuvable",ErrorCodes.ROLE_NOT_FOUND));
     }
 
     @Override

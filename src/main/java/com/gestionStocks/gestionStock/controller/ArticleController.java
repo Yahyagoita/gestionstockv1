@@ -37,7 +37,7 @@ public class ArticleController {
             consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE
     )
-    @Operation(summary = "Créer un article")
+    @Operation(summary = "Création d'un article")
     public ResponseEntity<ResponseData<ArticleDto>> save(
             @RequestBody ArticleDto dto) {
 
@@ -56,10 +56,9 @@ public class ArticleController {
             consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE
     )
-    @Operation(summary = "Modifier un article")
+    @Operation(summary = "Modification d'un article")
     public ResponseEntity<ResponseData<ArticleDto>> update(
-            @PathVariable Integer id,
-            @RequestBody ArticleDto dto) {
+            @PathVariable Integer id, @RequestBody ArticleDto dto) {
 
         dto.setId(id);
 
@@ -103,8 +102,7 @@ public class ArticleController {
             @RequestParam String codeArticle,
             @RequestParam Integer idEntre) {
 
-        ArticleDto article =
-                articleService.findByCodeArticleAndIdEntreprise(codeArticle, idEntre);
+        ArticleDto article = articleService.findByCodeArticleAndIdEntreprise(codeArticle, idEntre);
 
         return ResponseEntity.ok(
                 new ResponseData<>(
@@ -121,11 +119,9 @@ public class ArticleController {
     )
     @Operation(summary = "Lister les articles par catégorie et entreprise")
     public ResponseEntity<ResponseData<List<ArticleDto>>> findByCategorieAndEntreprise(
-            @RequestParam Integer idCategorie,
-            @RequestParam Integer idEntreprise) {
+            @RequestParam Integer idCategorie, @RequestParam Integer idEntreprise) {
 
-        List<ArticleDto> articles =
-                articleService.findAllArticleByIdCategory(idCategorie, idEntreprise);
+        List<ArticleDto> articles = articleService.findAllArticleByIdCategory(idCategorie, idEntreprise);
 
         return ResponseEntity.ok(
                 new ResponseData<>(
@@ -143,8 +139,7 @@ public class ArticleController {
     public ResponseEntity<ResponseData<List<ArticleDto>>> findAllByEntreprise(
             @RequestParam Integer idEntreprise) {
 
-        List<ArticleDto> articles =
-                articleService.findAllByEntreprise(idEntreprise);
+        List<ArticleDto> articles = articleService.findAllByEntreprise(idEntreprise);
 
         return ResponseEntity.ok(
                 new ResponseData<>(
@@ -158,12 +153,11 @@ public class ArticleController {
             value = "/HistoriqueByArticle-entreprise",
             produces = MediaType.APPLICATION_JSON_VALUE
     )
-     @Operation(summary = "Historique des articles de entreprise")
+     @Operation(summary = "Historique des LignesVentes par article de entreprise")
     public ResponseEntity<ResponseData<List<LigneVentesDto>>> findHistoriqueVentesParArticle(
             @RequestParam Integer idArticle, @RequestParam Integer idEntreprise) {
 
-        List<LigneVentesDto> historiqueVentesParArticle =
-                articleService.findHistoriqueVentesParArticle(idArticle,idEntreprise);
+        List<LigneVentesDto> historiqueVentesParArticle = articleService.findHistoriqueVentesParArticle(idArticle,idEntreprise);
 
         return ResponseEntity.ok(
                 new ResponseData<>(

@@ -9,7 +9,7 @@ public interface RoleService {
     RoleDto save(RoleDto dto);
     RoleDto update(RoleDto dto);
     RoleDto findById(Integer id);
-    List<RoleDto> findByNomRoleAndIdEntreprise(String nom, Integer idEntreprise);
+    RoleDto findByNomRoleAndIdEntreprise(String nom, Integer idEntreprise);
     List<RoleDto> findAll();
     List<RoleDto> findAllByEntreprise(Integer idEntreprise);
     void delete(Integer id);
